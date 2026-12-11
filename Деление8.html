@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Математика Визуально — Деление и Умножение</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            font-family: 'Arial', sans-serif;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header { text-align: center; margin-bottom: 30px; }
+        
+        .header h1 {
+            font-size: 42px;
+            background: linear-gradient(135deg, #00ff88 0%, #00a8ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .header p { color: #aaa; font-size: 16px; }
+        
+        .mode-switcher {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .mode-btn {
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .mode-btn.active {
+            background: linear-gradient(135deg, #00ff88 0%, #00a8ff 100%);
+            border-color: #00ff88;
+            color: #000;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+        }
+        
+        .mode-btn:hover:not(.active) {
+            border-color: #00ff88;
+            transform: translateY(-2px);
+        }
+        
+        .section { display: none; }
+        .section.active { display: block; }
+        
+        .controls {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .slider-group { margin-bottom: 25px; }
+        
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .slider-value {
+            color: #00ff88;
+            font-weight: bold;
+            font-size: 24px;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ff88 0%, #00a8ff 100%);
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ff88 0%, #00a8ff 100%);
+            cursor: pointer;
+            border: none;
+        }
+        
+        .formula {
+            text-align: center;
+            font-size: 48px;
+            font-weight: bold;
+            margin: 30px 0;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            border: 2px solid rgba(0, 255, 136, 0.3);
+        }
+        
+        .formula .number {
+            display: inline-block;
+            padding: 5px 15px;
+            margin: 0 5px;
+            border-radius: 10px;
+        }
+        
+        .formula .total { background: rgba(255, 215, 0, 0.2); color: #ffd700; border: 2px solid #ffd700; }
+        .formula .divisor { background: rgba(255, 71, 87, 0.2); color: #ff4757; border: 2px solid #ff4757; }
+        .formula .result { background: rgba(0, 255, 136, 0.2); color: #00ff88; border: 2px solid #00ff88; }
+        .formula .remainder { background: rgba(168, 85, 247, 0.2); color: #a855f7; border: 2px solid #a855f7; }
+        .formula .operator { color: #fff; margin: 0 10px; }
+        
+        .breakdown-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .breakdown-btn {
+            padding: 12px 25px;
+            border: 2px solid;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: transparent;
+            color: #fff;
+        }
+        
+        .breakdown-btn.start { border-color: #00ff88; color: #00ff88; }
+        .breakdown-btn.start:hover { background: #00ff88; color: #000; box-shadow: 0 0 20px rgba(0, 255, 136, 0.5); }
+        
+        .breakdown-btn.next { border-color: #00a8ff; color: #00a8ff; }
+        .breakdown-btn.next:hover { background: #00a8ff; color: #000; }
+        
+        .breakdown-btn.auto { border-color: #ffd700; color: #ffd700; }
+        .breakdown-btn.auto:hover { background: #ffd700; color: #000; }
+        
+        .breakdown-btn.fast { border-color: #ff6b35; color: #ff6b35; }
+        .breakdown-btn.fast:hover { background: #ff6b35; color: #fff; box-shadow: 0 0 20px rgba(255, 107, 53, 0.5); }
+        
+        .breakdown-btn.reset { border-color: #ff4757; color: #ff4757; }
+        .breakdown-btn.reset:hover { background: #ff4757; color: #fff; }
+        
+        .breakdown-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        
+        /* Регулятор скорости */
+        .speed-control {
+            background: rgba(255, 107, 53, 0.05);
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .speed-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 16px;
+            color: #ff6b35;
+            font-weight: bold;
+        }
+        
+        .speed-value {
+            background: rgba(255, 107, 53, 0.2);
+            padding: 4px 12px;
+            border-radius: 8px;
+            color: #ff6b35;
+            font-size: 14px;
+        }
+        
+        .speed-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .speed-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ff6b35;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 107, 53, 0.6);
+        }
+        
+        .speed-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ff6b35;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .speed-marks {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 11px;
+            color: #888;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88 0%, #00a8ff 100%);
+            transition: width 0.3s;
+            border-radius: 3px;
+        }
+        
+        .visualization {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            min-height: 400px;
+            margin-bottom: 20px;
+        }
+        
+        .heap-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+            padding: 20px;
+            background: rgba(255, 215, 0, 0.05);
+            border: 2px dashed rgba(255, 215, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            min-height: 100px;
+            transition: all 0.3s;
+        }
+        
+        .heap-container.empty { opacity: 0.3; }
+        
+        .heap-label {
+            width: 100%;
+            text-align: center;
+            font-size: 16px;
+            color: #ffd700;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .heap-item {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+            animation: itemAppear 0.3s ease-out;
+        }
+        
+        .heap-item.removing { animation: itemRemove 0.3s ease-out forwards; }
+        
+        @keyframes itemRemove {
+            to { opacity: 0; transform: scale(0); }
+        }
+        
+        .arrow-indicator {
+            text-align: center;
+            font-size: 32px;
+            color: #00ff88;
+            margin: 10px 0;
+            animation: arrowPulse 1s infinite;
+        }
+        
+        @keyframes arrowPulse {
+            0%, 100% { opacity: 0.5; transform: translateY(0); }
+            50% { opacity: 1; transform: translateY(5px); }
+        }
+        
+        .sectors-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            min-height: 200px;
+        }
+        
+        .sector {
+            background: rgba(255, 255, 255, 0.05);
+            border: 3px dashed;
+            border-radius: 20px;
+            padding: 20px;
+            min-width: 120px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: sectorAppear 0.5s ease-out;
+            transition: all 0.3s;
+        }
+        
+        .sector.active {
+            box-shadow: 0 0 30px currentColor;
+            transform: scale(1.05);
+        }
+        
+        @keyframes sectorAppear {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .sector-label {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .sector-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, 28px);
+            gap: 5px;
+            justify-content: center;
+            max-width: 200px;
+        }
+        
+        .item {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            animation: itemAppear 0.3s ease-out;
+            box-shadow: 0 0 10px currentColor;
+        }
+        
+        .item.new { animation: itemDrop 0.5s ease-out; }
+        .item.instant { animation: none; }
+        
+        @keyframes itemDrop {
+            0% { opacity: 0; transform: translateY(-50px) scale(0); }
+            60% { transform: translateY(5px) scale(1.1); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        @keyframes itemAppear {
+            from { opacity: 0; transform: scale(0) rotate(180deg); }
+            to { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        
+        .sector-count {
+            margin-top: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 5px 15px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .remainder-section {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(168, 85, 247, 0.1);
+            border: 2px solid #a855f7;
+            border-radius: 15px;
+            text-align: center;
+            display: none;
+        }
+        
+        .remainder-section.show { display: block; }
+        
+        .remainder-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #a855f7;
+            margin-bottom: 15px;
+        }
+        
+        .remainder-items {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .remainder-item {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #a855f7;
+            box-shadow: 0 0 15px #a855f7;
+            animation: itemAppear 0.3s ease-out;
+        }
+        
+        .step-explanation {
+            padding: 25px;
+            background: rgba(0, 168, 255, 0.1);
+            border: 2px solid #00a8ff;
+            border-radius: 15px;
+            min-height: 100px;
+            margin-bottom: 20px;
+        }
+        
+        .step-explanation .step-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 15px;
+        }
+        
+        .step-explanation .step-text {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #fff;
+        }
+        
+        .step-explanation .step-text .hl-gold { color: #ffd700; font-weight: bold; }
+        .step-explanation .step-text .hl-green { color: #00ff88; font-weight: bold; }
+        .step-explanation .step-text .hl-red { color: #ff4757; font-weight: bold; }
+        .step-explanation .step-text .hl-purple { color: #a855f7; font-weight: bold; }
+        .step-explanation .step-text .hl-blue { color: #00a8ff; font-weight: bold; }
+        
+        .explanation {
+            padding: 20px;
+            background: rgba(0, 168, 255, 0.1);
+            border: 2px solid #00a8ff;
+            border-radius: 15px;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        
+        .explanation strong { color: #00ff88; }
+        
+        .examples {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .example-btn {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            color: #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .example-btn:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: #00ff88;
+            transform: translateY(-2px);
+        }
+        
+        .final-answer {
+            margin-top: 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.15) 0%, rgba(0, 168, 255, 0.15) 100%);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .final-answer.show {
+            display: block;
+            animation: appear 0.5s ease-out;
+        }
+        
+        @keyframes appear {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 28px; }
+            .formula { font-size: 28px; }
+            .mode-btn { padding: 12px 20px; font-size: 14px; }
+            .sector { min-width: 100px; min-height: 100px; padding: 15px; }
+            .item, .heap-item, .remainder-item { width: 22px; height: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧮 Математика Визуально</h1>
+            <p>Наглядное объяснение деления и умножения</p>
+        </div>
+        
+        <div class="mode-switcher">
+            <button class="mode-btn active" onclick="setMode('division')">➗ Деление</button>
+            <button class="mode-btn" onclick="setMode('division-breakdown')">➗ Деление с разбором</button>
+            <button class="mode-btn" onclick="setMode('multiplication')">✖️ Умножение</button>
+            <button class="mode-btn" onclick="setMode('multiplication-breakdown')">✖️ Умножение с разбором</button>
+        </div>
+        
+        <!-- Режим деления (простой) -->
+        <div id="divisionSection" class="section active">
+            <div class="controls">
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Общее количество (делимое)</span>
+                        <span class="slider-value" id="divValue1">15</span>
+                    </div>
+                    <input type="range" min="1" max="200" value="15" class="slider" id="divSlider1" oninput="updateDivision()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Количество секторов (делитель)</span>
+                        <span class="slider-value" id="divValue2">3</span>
+                    </div>
+                    <input type="range" min="1" max="30" value="3" class="slider" id="divSlider2" oninput="updateDivision()">
+                </div>
+            </div>
+            <div class="formula" id="divFormula"></div>
+            <div class="visualization">
+                <div class="sectors-container" id="divSectorsContainer"></div>
+                <div class="remainder-section" id="divRemainderSection" style="display: none;">
+                    <div class="remainder-title">⚠️ Остаток</div>
+                    <div class="remainder-items" id="divRemainderItems"></div>
+                </div>
+            </div>
+            <div class="explanation" id="divExplanation"></div>
+            <div class="examples">
+                <button class="example-btn" onclick="loadDivExample(15, 3)">15 ÷ 3 = 5</button>
+                <button class="example-btn" onclick="loadDivExample(17, 5)">17 ÷ 5 = 3 (ост. 2)</button>
+                <button class="example-btn" onclick="loadDivExample(23, 4)">23 ÷ 4 = 5 (ост. 3)</button>
+                <button class="example-btn" onclick="loadDivExample(50, 7)">50 ÷ 7 = 7 (ост. 1)</button>
+                <button class="example-btn" onclick="loadDivExample(100, 13)">100 ÷ 13 = 7 (ост. 9)</button>
+                <button class="example-btn" onclick="loadDivExample(199, 12)">199 ÷ 12 = 16 (ост. 7)</button>
+            </div>
+        </div>
+        
+        <!-- Режим деления с разбором -->
+        <div id="divisionBreakdownSection" class="section">
+            <div class="controls">
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Общее количество (делимое)</span>
+                        <span class="slider-value" id="divBValue1">15</span>
+                    </div>
+                    <input type="range" min="1" max="200" value="15" class="slider" id="divBSlider1" oninput="updateDivisionBreakdown()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Количество секторов (делитель)</span>
+                        <span class="slider-value" id="divBValue2">3</span>
+                    </div>
+                    <input type="range" min="1" max="30" value="3" class="slider" id="divBSlider2" oninput="updateDivisionBreakdown()">
+                </div>
+            </div>
+            <div class="formula" id="divBFormula"></div>
+            
+            <!-- Регулятор скорости -->
+            <div class="speed-control">
+                <div class="speed-label">
+                    <span>⚡ Скорость анимации</span>
+                    <span class="speed-value" id="divBSpeedLabel">Нормально</span>
+                </div>
+                <input type="range" min="0" max="4" value="2" step="1" class="speed-slider" id="divBSpeed" oninput="updateDivBSpeedLabel()">
+                <div class="speed-marks">
+                    <span>🐢 Очень медленно</span>
+                    <span>Медленно</span>
+                    <span>Нормально</span>
+                    <span>Быстро</span>
+                    <span>⚡ Мгновенно</span>
+                </div>
+            </div>
+            
+            <div class="breakdown-controls">
+                <button class="breakdown-btn start" onclick="startDivBreakdown()">▶ Начать разбор</button>
+                <button class="breakdown-btn next" onclick="nextDivStep()" id="divBNextBtn" disabled>⏭ Следующий шаг</button>
+                <button class="breakdown-btn auto" onclick="autoDivPlay()" id="divBAutoBtn" disabled>⏩ Авто</button>
+                <button class="breakdown-btn fast" onclick="fastForwardDiv()" id="divBFastBtn" disabled>⏭⏭ Быстро</button>
+                <button class="breakdown-btn reset" onclick="resetDivBreakdown()" id="divBResetBtn" disabled>↻ Сброс</button>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="divBProgressFill" style="width: 0%"></div>
+            </div>
+            <div class="step-explanation" id="divBStepExplanation">
+                <div class="step-title">📖 Как работает деление</div>
+                <div class="step-text">
+                    Деление — это распределение предметов поровну.<br>
+                    Мы берём <span class="hl-gold">все объекты</span> и раскладываем их по <span class="hl-red">секторам</span> по одному, 
+                    пока объекты не закончатся. Нажми «Начать разбор», чтобы увидеть процесс!
+                </div>
+            </div>
+            <div class="visualization">
+                <div class="heap-container" id="divBHeap">
+                    <div class="heap-label">📦 Куча объектов (делимое)</div>
+                </div>
+                <div class="arrow-indicator" id="divBArrow" style="display: none;">⬇️ Раскладываем по секторам ⬇️</div>
+                <div class="sectors-container" id="divBSectorsContainer"></div>
+                <div class="remainder-section" id="divBRemainderSection">
+                    <div class="remainder-title">⚠️ Остаток (не хватило, чтобы раздать поровну)</div>
+                    <div class="remainder-items" id="divBRemainderItems"></div>
+                </div>
+            </div>
+            <div class="final-answer" id="divBFinalAnswer"></div>
+            <div class="examples">
+                <button class="example-btn" onclick="loadDivBExample(15, 3)">15 ÷ 3 = 5</button>
+                <button class="example-btn" onclick="loadDivBExample(17, 5)">17 ÷ 5 = 3 (ост. 2)</button>
+                <button class="example-btn" onclick="loadDivBExample(23, 4)">23 ÷ 4 = 5 (ост. 3)</button>
+                <button class="example-btn" onclick="loadDivBExample(50, 7)">50 ÷ 7 = 7 (ост. 1)</button>
+                <button class="example-btn" onclick="loadDivBExample(100, 13)">100 ÷ 13 = 7 (ост. 9)</button>
+            </div>
+        </div>
+        
+        <!-- Режим умножения (простой) -->
+        <div id="multiplicationSection" class="section">
+            <div class="controls">
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Количество секторов (первый множитель)</span>
+                        <span class="slider-value" id="mulValue1">3</span>
+                    </div>
+                    <input type="range" min="1" max="50" value="3" class="slider" id="mulSlider1" oninput="updateMultiplication()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Объектов в каждом секторе (второй множитель)</span>
+                        <span class="slider-value" id="mulValue2">5</span>
+                    </div>
+                    <input type="range" min="1" max="50" value="5" class="slider" id="mulSlider2" oninput="updateMultiplication()">
+                </div>
+            </div>
+            <div class="formula" id="mulFormula"></div>
+            <div class="visualization">
+                <div class="sectors-container" id="mulSectorsContainer"></div>
+            </div>
+            <div class="explanation" id="mulExplanation"></div>
+            <div class="examples">
+                <button class="example-btn" onclick="loadMulExample(3, 5)">3 × 5 = 15</button>
+                <button class="example-btn" onclick="loadMulExample(7, 8)">7 × 8 = 56</button>
+                <button class="example-btn" onclick="loadMulExample(9, 9)">9 × 9 = 81</button>
+                <button class="example-btn" onclick="loadMulExample(12, 6)">12 × 6 = 72</button>
+                <button class="example-btn" onclick="loadMulExample(15, 4)">15 × 4 = 60</button>
+                <button class="example-btn" onclick="loadMulExample(25, 4)">25 × 4 = 100</button>
+                <button class="example-btn" onclick="loadMulExample(7, 13)">7 × 13 = 91</button>
+                <button class="example-btn" onclick="loadMulExample(11, 11)">11 × 11 = 121</button>
+            </div>
+        </div>
+        
+        <!-- Режим умножения с разбором -->
+        <div id="multiplicationBreakdownSection" class="section">
+            <div class="controls">
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Количество секторов (первый множитель)</span>
+                        <span class="slider-value" id="mulBValue1">3</span>
+                    </div>
+                    <input type="range" min="1" max="50" value="3" class="slider" id="mulBSlider1" oninput="updateMultiplicationBreakdown()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Объектов в каждом секторе (второй множитель)</span>
+                        <span class="slider-value" id="mulBValue2">5</span>
+                    </div>
+                    <input type="range" min="1" max="50" value="5" class="slider" id="mulBSlider2" oninput="updateMultiplicationBreakdown()">
+                </div>
+            </div>
+            <div class="formula" id="mulBFormula"></div>
+            
+            <!-- Регулятор скорости -->
+            <div class="speed-control">
+                <div class="speed-label">
+                    <span>⚡ Скорость анимации</span>
+                    <span class="speed-value" id="mulBSpeedLabel">Нормально</span>
+                </div>
+                <input type="range" min="0" max="4" value="2" step="1" class="speed-slider" id="mulBSpeed" oninput="updateMulBSpeedLabel()">
+                <div class="speed-marks">
+                    <span>🐢 Очень медленно</span>
+                    <span>Медленно</span>
+                    <span>Нормально</span>
+                    <span>Быстро</span>
+                    <span>⚡ Мгновенно</span>
+                </div>
+            </div>
+            
+            <div class="breakdown-controls">
+                <button class="breakdown-btn start" onclick="startMulBreakdown()">▶ Начать разбор</button>
+                <button class="breakdown-btn next" onclick="nextMulStep()" id="mulBNextBtn" disabled>⏭ Следующий шаг</button>
+                <button class="breakdown-btn auto" onclick="autoMulPlay()" id="mulBAutoBtn" disabled>⏩ Авто</button>
+                <button class="breakdown-btn fast" onclick="fastForwardMul()" id="mulBFastBtn" disabled>⏭⏭ Быстро</button>
+                <button class="breakdown-btn reset" onclick="resetMulBreakdown()" id="mulBResetBtn" disabled>↻ Сброс</button>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="mulBProgressFill" style="width: 0%"></div>
+            </div>
+            <div class="step-explanation" id="mulBStepExplanation">
+                <div class="step-title">📖 Как работает умножение</div>
+                <div class="step-text">
+                    Умножение — это быстрое сложение одинаковых групп.<br>
+                    Мы создаём <span class="hl-red">секторы</span> и кладём в каждый по <span class="hl-green">одинаковому количеству объектов</span>. 
+                    Нажми «Начать разбор», чтобы увидеть процесс!
+                </div>
+            </div>
+            <div class="visualization">
+                <div class="sectors-container" id="mulBSectorsContainer"></div>
+            </div>
+            <div class="final-answer" id="mulBFinalAnswer"></div>
+            <div class="examples">
+                <button class="example-btn" onclick="loadMulBExample(3, 5)">3 × 5 = 15</button>
+                <button class="example-btn" onclick="loadMulBExample(7, 8)">7 × 8 = 56</button>
+                <button class="example-btn" onclick="loadMulBExample(9, 9)">9 × 9 = 81</button>
+                <button class="example-btn" onclick="loadMulBExample(12, 6)">12 × 6 = 72</button>
+                <button class="example-btn" onclick="loadMulBExample(15, 4)">15 × 4 = 60</button>
+                <button class="example-btn" onclick="loadMulBExample(25, 4)">25 × 4 = 100</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'division';
+        
+        const colors = [
+            '#00ff88', '#00a8ff', '#ff4757', '#ffd700', 
+            '#ff6b35', '#a855f7', '#ec4899', '#14b8a6',
+            '#f59e0b', '#8b5cf6'
+        ];
+        
+        // Скорости анимации (в мс)
+        const SPEED_LEVELS = [
+            { ms: 1500, label: '🐢 Очень медленно' },
+            { ms: 800, label: 'Медленно' },
+            { ms: 400, label: 'Нормально' },
+            { ms: 150, label: 'Быстро' },
+            { ms: 0, label: '⚡ Мгновенно' }
+        ];
+        
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.section').forEach(section => section.classList.remove('active'));
+            
+            if (mode === 'division') {
+                document.querySelectorAll('.mode-btn')[0].classList.add('active');
+                document.getElementById('divisionSection').classList.add('active');
+            } else if (mode === 'division-breakdown') {
+                document.querySelectorAll('.mode-btn')[1].classList.add('active');
+                document.getElementById('divisionBreakdownSection').classList.add('active');
+            } else if (mode === 'multiplication') {
+                document.querySelectorAll('.mode-btn')[2].classList.add('active');
+                document.getElementById('multiplicationSection').classList.add('active');
+            } else if (mode === 'multiplication-breakdown') {
+                document.querySelectorAll('.mode-btn')[3].classList.add('active');
+                document.getElementById('multiplicationBreakdownSection').classList.add('active');
+            }
+        }
+        
+        // ========== ДЕЛЕНИЕ (ПРОСТОЙ РЕЖИМ) ==========
+        function updateDivision() {
+            const total = parseInt(document.getElementById('divSlider1').value);
+            const sectors = parseInt(document.getElementById('divSlider2').value);
+            document.getElementById('divValue1').textContent = total;
+            document.getElementById('divValue2').textContent = sectors;
+            
+            const perSector = Math.floor(total / sectors);
+            const remainder = total % sectors;
+            
+            renderDivisionVisualization(total, sectors, perSector, remainder);
+            renderDivisionFormula(total, sectors, perSector, remainder);
+            renderDivisionExplanation(total, sectors, perSector, remainder);
+        }
+        
+        function renderDivisionVisualization(total, sectors, perSector, remainder) {
+            const container = document.getElementById('divSectorsContainer');
+            container.innerHTML = '';
+            
+            for (let i = 0; i < sectors; i++) {
+                const sector = document.createElement('div');
+                sector.className = 'sector';
+                sector.style.borderColor = colors[i % colors.length];
+                
+                const label = document.createElement('div');
+                label.className = 'sector-label';
+                label.style.color = colors[i % colors.length];
+                label.textContent = `Сектор ${i + 1}`;
+                sector.appendChild(label);
+                
+                const itemsContainer = document.createElement('div');
+                itemsContainer.className = 'sector-items';
+                
+                for (let j = 0; j < perSector; j++) {
+                    const item = document.createElement('div');
+                    item.className = 'item';
+                    item.style.background = colors[i % colors.length];
+                    item.style.color = colors[i % colors.length];
+                    item.style.animationDelay = `${(i * perSector + j) * 0.02}s`;
+                    itemsContainer.appendChild(item);
+                }
+                
+                sector.appendChild(itemsContainer);
+                
+                const count = document.createElement('div');
+                count.className = 'sector-count';
+                count.style.color = colors[i % colors.length];
+                count.textContent = perSector;
+                sector.appendChild(count);
+                
+                container.appendChild(sector);
+            }
+            
+            const remainderSection = document.getElementById('divRemainderSection');
+            const remainderItems = document.getElementById('divRemainderItems');
+            
+            if (remainder > 0) {
+                remainderSection.style.display = 'block';
+                remainderItems.innerHTML = '';
+                for (let i = 0; i < remainder; i++) {
+                    const item = document.createElement('div');
+                    item.className = 'remainder-item';
+                    item.style.animationDelay = `${i * 0.1}s`;
+                    remainderItems.appendChild(item);
+                }
+            } else {
+                remainderSection.style.display = 'none';
+            }
+        }
+        
+        function renderDivisionFormula(total, sectors, perSector, remainder) {
+            const formula = document.getElementById('divFormula');
+            if (remainder > 0) {
+                formula.innerHTML = `
+                    <span class="number total">${total}</span>
+                    <span class="operator">÷</span>
+                    <span class="number divisor">${sectors}</span>
+                    <span class="operator">=</span>
+                    <span class="number result">${perSector}</span>
+                    <span class="operator">(ост.</span>
+                    <span class="number remainder">${remainder}</span>
+                    <span class="operator">)</span>
+                `;
+            } else {
+                formula.innerHTML = `
+                    <span class="number total">${total}</span>
+                    <span class="operator">÷</span>
+                    <span class="number divisor">${sectors}</span>
+                    <span class="operator">=</span>
+                    <span class="number result">${perSector}</span>
+                `;
+            }
+        }
+        
+        function renderDivisionExplanation(total, sectors, perSector, remainder) {
+            const explanation = document.getElementById('divExplanation');
+            let text = `<strong>${total}</strong> объектов мы делим на <strong>${sectors}</strong> равных секторов.<br><br>`;
+            text += `В каждом секторе получается по <strong>${perSector}</strong> объектов.`;
+            if (remainder > 0) {
+                text += `<br><br>⚠️ <strong>Остаток: ${remainder}</strong> — это объекты, которые не поместились в секторы поровну.`;
+                text += `<br><br>💡 <strong>Проверка:</strong> ${sectors} × ${perSector} + ${remainder} = ${total}`;
+            } else {
+                text += `<br><br>💡 <strong>Проверка:</strong> ${sectors} × ${perSector} = ${total}`;
+            }
+            explanation.innerHTML = text;
+        }
+        
+        function loadDivExample(total, sectors) {
+            document.getElementById('divSlider1').value = total;
+            document.getElementById('divSlider2').value = sectors;
+            updateDivision();
+        }
+        
+        // ========== ДЕЛЕНИЕ С РАЗБОРОМ ==========
+        let divBState = {
+            total: 15,
+            sectors: 3,
+            perSector: 5,
+            remainder: 0,
+            heapCount: 15,
+            sectorCounts: [],
+            currentStep: 0,
+            totalSteps: 0,
+            autoInterval: null,
+            speedLevel: 2
+        };
+        
+        function updateDivBSpeedLabel() {
+            const level = parseInt(document.getElementById('divBSpeed').value);
+            divBState.speedLevel = level;
+            document.getElementById('divBSpeedLabel').textContent = SPEED_LEVELS[level].label;
+            
+            // Если авто-режим запущен — перезапускаем с новой скоростью
+            if (divBState.autoInterval) {
+                clearInterval(divBState.autoInterval);
+                divBState.autoInterval = null;
+                autoDivPlay();
+            }
+        }
+        
+        function updateDivisionBreakdown() {
+            const total = parseInt(document.getElementById('divBSlider1').value);
+            const sectors = parseInt(document.getElementById('divBSlider2').value);
+            document.getElementById('divBValue1').textContent = total;
+            document.getElementById('divBValue2').textContent = sectors;
+            
+            divBState.total = total;
+            divBState.sectors = sectors;
+            divBState.perSector = Math.floor(total / sectors);
+            divBState.remainder = total % sectors;
+            
+            renderDivisionBreakdownFormula();
+            resetDivBreakdown();
+        }
+        
+        function renderDivisionBreakdownFormula() {
+            const formula = document.getElementById('divBFormula');
+            const { total, sectors, perSector, remainder } = divBState;
+            if (remainder > 0) {
+                formula.innerHTML = `
+                    <span class="number total">${total}</span>
+                    <span class="operator">÷</span>
+                    <span class="number divisor">${sectors}</span>
+                    <span class="operator">=</span>
+                    <span class="number result">${perSector}</span>
+                    <span class="operator">(ост.</span>
+                    <span class="number remainder">${remainder}</span>
+                    <span class="operator">)</span>
+                `;
+            } else {
+                formula.innerHTML = `
+                    <span class="number total">${total}</span>
+                    <span class="operator">÷</span>
+                    <span class="number divisor">${sectors}</span>
+                    <span class="operator">=</span>
+                    <span class="number result">${perSector}</span>
+                `;
+            }
+        }
+        
+        function loadDivBExample(total, sectors) {
+            document.getElementById('divBSlider1').value = total;
+            document.getElementById('divBSlider2').value = sectors;
+            updateDivisionBreakdown();
+        }
+        
+        function resetDivBreakdown() {
+            if (divBState.autoInterval) {
+                clearInterval(divBState.autoInterval);
+                divBState.autoInterval = null;
+            }
+            
+            divBState.heapCount = divBState.total;
+            divBState.sectorCounts = Array(divBState.sectors).fill(0);
+            divBState.currentStep = 0;
+            divBState.totalSteps = divBState.total;
+            
+            document.getElementById('divBNextBtn').disabled = true;
+            document.getElementById('divBAutoBtn').disabled = true;
+            document.getElementById('divBFastBtn').disabled = true;
+            document.getElementById('divBResetBtn').disabled = true;
+            document.getElementById('divBProgressFill').style.width = '0%';
+            document.getElementById('divBAutoBtn').textContent = '⏩ Авто';
+            document.getElementById('divBFinalAnswer').classList.remove('show');
+            document.getElementById('divBRemainderSection').classList.remove('show');
+            
+            renderDivBInitial();
+            
+            document.getElementById('divBStepExplanation').innerHTML = `
+                <div class="step-title">📖 Как работает деление</div>
+                <div class="step-text">
+                    У нас есть <span class="hl-gold">${divBState.total} объектов</span> и <span class="hl-red">${divBState.sectors} секторов</span>.<br>
+                    Мы будем раскладывать объекты по одному в каждый сектор по кругу.<br>
+                    Нажми «Начать разбор», чтобы увидеть процесс!
+                </div>
+            `;
+        }
+        
+        function renderDivBInitial() {
+            const heap = document.getElementById('divBHeap');
+            heap.innerHTML = '<div class="heap-label">📦 Куча объектов (делимое)</div>';
+            for (let i = 0; i < divBState.heapCount; i++) {
+                const item = document.createElement('div');
+                item.className = 'heap-item';
+                item.dataset.index = i;
+                heap.appendChild(item);
+            }
+            heap.classList.remove('empty');
+            
+            document.getElementById('divBArrow').style.display = 'none';
+            
+            const container = document.getElementById('divBSectorsContainer');
+            container.innerHTML = '';
+            for (let i = 0; i < divBState.sectors; i++) {
+                const sector = document.createElement('div');
+                sector.className = 'sector';
+                sector.style.borderColor = colors[i % colors.length];
+                sector.id = `divB-sector-${i}`;
+                
+                const label = document.createElement('div');
+                label.className = 'sector-label';
+                label.style.color = colors[i % colors.length];
+                label.textContent = `Сектор ${i + 1}`;
+                sector.appendChild(label);
+                
+                const itemsContainer = document.createElement('div');
+                itemsContainer.className = 'sector-items';
+                itemsContainer.id = `divB-sector-items-${i}`;
+                sector.appendChild(itemsContainer);
+                
+                const count = document.createElement('div');
+                count.className = 'sector-count';
+                count.style.color = colors[i % colors.length];
+                count.textContent = '0';
+                count.id = `divB-sector-count-${i}`;
+                sector.appendChild(count);
+                
+                container.appendChild(sector);
+            }
+        }
+        
+        function startDivBreakdown() {
+            divBState.currentStep = 0;
+            divBState.heapCount = divBState.total;
+            divBState.sectorCounts = Array(divBState.sectors).fill(0);
+            
+            renderDivBInitial();
+            
+            document.getElementById('divBNextBtn').disabled = false;
+            document.getElementById('divBAutoBtn').disabled = false;
+            document.getElementById('divBFastBtn').disabled = false;
+            document.getElementById('divBResetBtn').disabled = false;
+            document.getElementById('divBArrow').style.display = 'block';
+            document.getElementById('divBFinalAnswer').classList.remove('show');
+            document.getElementById('divBRemainderSection').classList.remove('show');
+            
+            nextDivStep();
+        }
+        
+        function nextDivStep() {
+            if (divBState.currentStep >= divBState.totalSteps) {
+                finishDivBreakdown();
+                return;
+            }
+            
+            const step = divBState.currentStep;
+            const sectorIndex = step % divBState.sectors;
+            const round = Math.floor(step / divBState.sectors);
+            const isInstant = divBState.speedLevel === 4;
+            
+            const heap = document.getElementById('divBHeap');
+            const heapItems = heap.querySelectorAll('.heap-item');
+            if (heapItems.length > 0) {
+                const lastItem = heapItems[heapItems.length - 1];
+                if (isInstant) {
+                    lastItem.remove();
+                } else {
+                    lastItem.classList.add('removing');
+                    setTimeout(() => lastItem.remove(), 300);
+                }
+            }
+            divBState.heapCount--;
+            
+            if (divBState.heapCount === 0) {
+                heap.classList.add('empty');
+            }
+            
+            document.querySelectorAll('#divBSectorsContainer .sector').forEach(s => s.classList.remove('active'));
+            const activeSector = document.getElementById(`divB-sector-${sectorIndex}`);
+            activeSector.classList.add('active');
+            
+            const itemsContainer = document.getElementById(`divB-sector-items-${sectorIndex}`);
+            const newItem = document.createElement('div');
+            newItem.className = isInstant ? 'item instant' : 'item new';
+            newItem.style.background = colors[sectorIndex % colors.length];
+            newItem.style.color = colors[sectorIndex % colors.length];
+            itemsContainer.appendChild(newItem);
+            
+            divBState.sectorCounts[sectorIndex]++;
+            
+            const countEl = document.getElementById(`divB-sector-count-${sectorIndex}`);
+            countEl.textContent = divBState.sectorCounts[sectorIndex];
+            
+            const progress = ((step + 1) / divBState.totalSteps) * 100;
+            document.getElementById('divBProgressFill').style.width = `${progress}%`;
+            
+            updateDivBStepExplanation(step, sectorIndex, round);
+            
+            divBState.currentStep++;
+            
+            if (divBState.currentStep >= divBState.totalSteps) {
+                const delay = isInstant ? 100 : 600;
+                setTimeout(() => finishDivBreakdown(), delay);
+            }
+        }
+        
+        function updateDivBStepExplanation(step, sectorIndex, round) {
+            const explanation = document.getElementById('divBStepExplanation');
+            const totalSteps = divBState.totalSteps;
+            const currentObject = step + 1;
+            
+            let text = `<strong>Шаг ${currentObject} из ${totalSteps}</strong><br><br>`;
+            text += `🎯 Берём <span class="hl-gold">объект №${currentObject}</span> из кучи.<br><br>`;
+            text += `📥 Кладём его в <span class="hl-red">Сектор ${sectorIndex + 1}</span>`;
+            if (round > 0) {
+                text += ` (это <strong>${round + 1}-й круг</strong> раздачи)`;
+            } else {
+                text += ` (это <strong>1-й круг</strong> раздачи)`;
+            }
+            text += `.<br><br>`;
+            text += `📊 Теперь в Секторе ${sectorIndex + 1}: <span class="hl-green">${divBState.sectorCounts[sectorIndex]}</span> объектов.<br>`;
+            text += `📦 В куче осталось: <span class="hl-gold">${divBState.heapCount}</span> объектов.`;
+            
+            explanation.innerHTML = `
+                <div class="step-title">📝 Раскладываем объект №${currentObject}</div>
+                <div class="step-text">${text}</div>
+            `;
+        }
+        
+        function finishDivBreakdown() {
+            if (divBState.autoInterval) {
+                clearInterval(divBState.autoInterval);
+                divBState.autoInterval = null;
+                document.getElementById('divBAutoBtn').textContent = '⏩ Авто';
+            }
+            
+            document.querySelectorAll('#divBSectorsContainer .sector').forEach(s => s.classList.remove('active'));
+            document.getElementById('divBArrow').style.display = 'none';
+            document.getElementById('divBProgressFill').style.width = '100%';
+            
+            if (divBState.remainder > 0) {
+                const remainderSection = document.getElementById('divBRemainderSection');
+                const remainderItems = document.getElementById('divBRemainderItems');
+                remainderItems.innerHTML = '';
+                for (let i = 0; i < divBState.remainder; i++) {
+                    const item = document.createElement('div');
+                    item.className = 'remainder-item';
+                    remainderItems.appendChild(item);
+                }
+                remainderSection.classList.add('show');
+            }
+            
+            const finalDiv = document.getElementById('divBFinalAnswer');
+            const { total, sectors, perSector, remainder } = divBState;
+            
+            let answerHTML = `<div style="margin-bottom: 15px; color: #00ff88;">✨ Разбор завершён!</div>`;
+            answerHTML += `<div>${total} ÷ ${sectors} = <span style="color: #00ff88;">${perSector}</span>`;
+            if (remainder > 0) {
+                answerHTML += ` <span style="color: #a855f7;">(ост. ${remainder})</span>`;
+            }
+            answerHTML += `</div>`;
+            answerHTML += `<div style="margin-top: 15px; font-size: 18px; color: #aaa;">`;
+            answerHTML += `💡 В каждом секторе по <span style="color: #00ff88;">${perSector}</span> объектов`;
+            if (remainder > 0) {
+                answerHTML += `, и ещё <span style="color: #a855f7;">${remainder}</span> осталось в куче`;
+            }
+            answerHTML += `.</div>`;
+            answerHTML += `<div style="margin-top: 10px; font-size: 18px; color: #aaa;">`;
+            answerHTML += `🔍 Проверка: ${sectors} × ${perSector}`;
+            if (remainder > 0) answerHTML += ` + ${remainder}`;
+            answerHTML += ` = ${total} ✓</div>`;
+            
+            finalDiv.innerHTML = answerHTML;
+            finalDiv.classList.add('show');
+            
+            document.getElementById('divBStepExplanation').innerHTML = `
+                <div class="step-title">🎉 Готово!</div>
+                <div class="step-text">
+                    Мы разложили все <span class="hl-gold">${total}</span> объектов по <span class="hl-red">${sectors}</span> секторам.<br>
+                    В каждом секторе получилось по <span class="hl-green">${perSector}</span> объектов${remainder > 0 ? `, и ещё <span class="hl-purple">${remainder}</span> осталось` : ''}.
+                </div>
+            `;
+        }
+        
+        function autoDivPlay() {
+            if (divBState.autoInterval) {
+                clearInterval(divBState.autoInterval);
+                divBState.autoInterval = null;
+                document.getElementById('divBAutoBtn').textContent = '⏩ Авто';
+                return;
+            }
+            
+            document.getElementById('divBAutoBtn').textContent = '⏸ Пауза';
+            const speed = SPEED_LEVELS[divBState.speedLevel].ms;
+            
+            // Мгновенный режим — выполняем все шаги без задержки
+            if (speed === 0) {
+                while (divBState.currentStep < divBState.totalSteps) {
+                    nextDivStep();
+                }
+                document.getElementById('divBAutoBtn').textContent = '⏩ Авто';
+                return;
+            }
+            
+            divBState.autoInterval = setInterval(() => {
+                if (divBState.currentStep >= divBState.totalSteps) {
+                    clearInterval(divBState.autoInterval);
+                    divBState.autoInterval = null;
+                    document.getElementById('divBAutoBtn').textContent = '⏩ Авто';
+                    return;
+                }
+                nextDivStep();
+            }, speed);
+        }
+        
+        // Быстрая перемотка — сразу завершает разбор
+        function fastForwardDiv() {
+            if (divBState.autoInterval) {
+                clearInterval(divBState.autoInterval);
+                divBState.autoInterval = null;
+            }
+            
+            // Выполняем все оставшиеся шаги мгновенно
+            const prevSpeed = divBState.speedLevel;
+            divBState.speedLevel = 4; // Мгновенно
+            
+            while (divBState.currentStep < divBState.totalSteps) {
+                nextDivStep();
+            }
+            
+            divBState.speedLevel = prevSpeed;
+            document.getElementById('divBAutoBtn').textContent = '⏩ Авто';
+        }
+        
+        // ========== УМНОЖЕНИЕ (ПРОСТОЙ РЕЖИМ) ==========
+        function updateMultiplication() {
+            const sectors = parseInt(document.getElementById('mulSlider1').value);
+            const perSector = parseInt(document.getElementById('mulSlider2').value);
+            document.getElementById('mulValue1').textContent = sectors;
+            document.getElementById('mulValue2').textContent = perSector;
+            const total = sectors * perSector;
+            renderMultiplicationVisualization(total, sectors, perSector);
+            renderMultiplicationFormula(total, sectors, perSector);
+            renderMultiplicationExplanation(total, sectors, perSector);
+        }
+        
+        function renderMultiplicationVisualization(total, sectors, perSector) {
+            const container = document.getElementById('mulSectorsContainer');
+            container.innerHTML = '';
+            for (let i = 0; i < sectors; i++) {
+                const sector = document.createElement('div');
+                sector.className = 'sector';
+                sector.style.borderColor = colors[i % colors.length];
+                const label = document.createElement('div');
+                label.className = 'sector-label';
+                label.style.color = colors[i % colors.length];
+                label.textContent = `Сектор ${i + 1}`;
+                sector.appendChild(label);
+                const itemsContainer = document.createElement('div');
+                itemsContainer.className = 'sector-items';
+                for (let j = 0; j < perSector; j++) {
+                    const item = document.createElement('div');
+                    item.className = 'item';
+                    item.style.background = colors[i % colors.length];
+                    item.style.color = colors[i % colors.length];
+                    item.style.animationDelay = `${(i * perSector + j) * 0.02}s`;
+                    itemsContainer.appendChild(item);
+                }
+                sector.appendChild(itemsContainer);
+                const count = document.createElement('div');
+                count.className = 'sector-count';
+                count.style.color = colors[i % colors.length];
+                count.textContent = perSector;
+                sector.appendChild(count);
+                container.appendChild(sector);
+            }
+        }
+        
+        function renderMultiplicationFormula(total, sectors, perSector) {
+            document.getElementById('mulFormula').innerHTML = `
+                <span class="number divisor">${sectors}</span>
+                <span class="operator">×</span>
+                <span class="number result">${perSector}</span>
+                <span class="operator">=</span>
+                <span class="number total">${total}</span>
+            `;
+        }
+        
+        function renderMultiplicationExplanation(total, sectors, perSector) {
+            let text = `У нас есть <strong>${sectors}</strong> секторов.<br><br>`;
+            text += `В каждом секторе по <strong>${perSector}</strong> объектов.<br><br>`;
+            text += `Всего объектов: <strong>${total}</strong>`;
+            text += `<br><br>💡 <strong>Суть умножения:</strong> мы складываем ${perSector} + ${perSector} + ... (${sectors} раз) = ${total}`;
+            document.getElementById('mulExplanation').innerHTML = text;
+        }
+        
+        function loadMulExample(a, b) {
+            document.getElementById('mulSlider1').value = a;
+            document.getElementById('mulSlider2').value = b;
+            updateMultiplication();
+        }
+        
+        // ========== УМНОЖЕНИЕ С РАЗБОРОМ ==========
+        let mulBState = {
+            sectors: 3,
+            perSector: 5,
+            currentSector: 0,
+            currentItemInSector: 0,
+            totalSteps: 0,
+            autoInterval: null,
+            phase: 'create',
+            speedLevel: 2
+        };
+        
+        function updateMulBSpeedLabel() {
+            const level = parseInt(document.getElementById('mulBSpeed').value);
+            mulBState.speedLevel = level;
+            document.getElementById('mulBSpeedLabel').textContent = SPEED_LEVELS[level].label;
+            
+            if (mulBState.autoInterval) {
+                clearInterval(mulBState.autoInterval);
+                mulBState.autoInterval = null;
+                autoMulPlay();
+            }
+        }
+        
+        function updateMultiplicationBreakdown() {
+            const sectors = parseInt(document.getElementById('mulBSlider1').value);
+            const perSector = parseInt(document.getElementById('mulBSlider2').value);
+            document.getElementById('mulBValue1').textContent = sectors;
+            document.getElementById('mulBValue2').textContent = perSector;
+            
+            mulBState.sectors = sectors;
+            mulBState.perSector = perSector;
+            
+            renderMultiplicationBreakdownFormula();
+            resetMulBreakdown();
+        }
+        
+        function renderMultiplicationBreakdownFormula() {
+            const { sectors, perSector } = mulBState;
+            const total = sectors * perSector;
+            document.getElementById('mulBFormula').innerHTML = `
+                <span class="number divisor">${sectors}</span>
+                <span class="operator">×</span>
+                <span class="number result">${perSector}</span>
+                <span class="operator">=</span>
+                <span class="number total">${total}</span>
+            `;
+        }
+        
+        function loadMulBExample(a, b) {
+            document.getElementById('mulBSlider1').value = a;
+            document.getElementById('mulBSlider2').value = b;
+            updateMultiplicationBreakdown();
+        }
+        
+        function resetMulBreakdown() {
+            if (mulBState.autoInterval) {
+                clearInterval(mulBState.autoInterval);
+                mulBState.autoInterval = null;
+            }
+            
+            mulBState.currentSector = 0;
+            mulBState.currentItemInSector = 0;
+            mulBState.phase = 'create';
+            mulBState.totalSteps = mulBState.sectors * (1 + mulBState.perSector);
+            
+            document.getElementById('mulBNextBtn').disabled = true;
+            document.getElementById('mulBAutoBtn').disabled = true;
+            document.getElementById('mulBFastBtn').disabled = true;
+            document.getElementById('mulBResetBtn').disabled = true;
+            document.getElementById('mulBProgressFill').style.width = '0%';
+            document.getElementById('mulBAutoBtn').textContent = '⏩ Авто';
+            document.getElementById('mulBFinalAnswer').classList.remove('show');
+            
+            document.getElementById('mulBSectorsContainer').innerHTML = '';
+            
+            document.getElementById('mulBStepExplanation').innerHTML = `
+                <div class="step-title">📖 Как работает умножение</div>
+                <div class="step-text">
+                    Умножение <span class="hl-red">${mulBState.sectors}</span> × <span class="hl-green">${mulBState.perSector}</span> означает:<br>
+                    Создать <span class="hl-red">${mulBState.sectors}</span> секторов и положить в каждый по <span class="hl-green">${mulBState.perSector}</span> объектов.<br>
+                    Нажми «Начать разбор», чтобы увидеть процесс!
+                </div>
+            `;
+        }
+        
+        function startMulBreakdown() {
+            mulBState.currentSector = 0;
+            mulBState.currentItemInSector = 0;
+            mulBState.phase = 'create';
+            
+            document.getElementById('mulBSectorsContainer').innerHTML = '';
+            document.getElementById('mulBNextBtn').disabled = false;
+            document.getElementById('mulBAutoBtn').disabled = false;
+            document.getElementById('mulBFastBtn').disabled = false;
+            document.getElementById('mulBResetBtn').disabled = false;
+            document.getElementById('mulBProgressFill').style.width = '0%';
+            document.getElementById('mulBFinalAnswer').classList.remove('show');
+            
+            nextMulStep();
+        }
+        
+        function nextMulStep() {
+            const totalSteps = mulBState.sectors * (1 + mulBState.perSector);
+            const currentStep = mulBState.currentSector * (1 + mulBState.perSector) + 
+                                (mulBState.phase === 'create' ? 0 : mulBState.currentItemInSector + 1);
+            
+            if (currentStep >= totalSteps) {
+                finishMulBreakdown();
+                return;
+            }
+            
+            const container = document.getElementById('mulBSectorsContainer');
+            const isInstant = mulBState.speedLevel === 4;
+            
+            if (mulBState.phase === 'create') {
+                const sector = document.createElement('div');
+                sector.className = 'sector active';
+                sector.style.borderColor = colors[mulBState.currentSector % colors.length];
+                sector.id = `mulB-sector-${mulBState.currentSector}`;
+                
+                const label = document.createElement('div');
+                label.className = 'sector-label';
+                label.style.color = colors[mulBState.currentSector % colors.length];
+                label.textContent = `Сектор ${mulBState.currentSector + 1}`;
+                sector.appendChild(label);
+                
+                const itemsContainer = document.createElement('div');
+                itemsContainer.className = 'sector-items';
+                itemsContainer.id = `mulB-sector-items-${mulBState.currentSector}`;
+                sector.appendChild(itemsContainer);
+                
+                const count = document.createElement('div');
+                count.className = 'sector-count';
+                count.style.color = colors[mulBState.currentSector % colors.length];
+                count.textContent = '0';
+                count.id = `mulB-sector-count-${mulBState.currentSector}`;
+                sector.appendChild(count);
+                
+                container.appendChild(sector);
+                
+                updateMulBStepExplanation('create');
+                
+                mulBState.phase = 'fill';
+                mulBState.currentItemInSector = 0;
+            } else {
+                document.querySelectorAll('#mulBSectorsContainer .sector').forEach(s => s.classList.remove('active'));
+                
+                const itemsContainer = document.getElementById(`mulB-sector-items-${mulBState.currentSector}`);
+                const newItem = document.createElement('div');
+                newItem.className = isInstant ? 'item instant' : 'item new';
+                newItem.style.background = colors[mulBState.currentSector % colors.length];
+                newItem.style.color = colors[mulBState.currentSector % colors.length];
+                itemsContainer.appendChild(newItem);
+                
+                const sector = document.getElementById(`mulB-sector-${mulBState.currentSector}`);
+                sector.classList.add('active');
+                
+                const countEl = document.getElementById(`mulB-sector-count-${mulBState.currentSector}`);
+                countEl.textContent = mulBState.currentItemInSector + 1;
+                
+                updateMulBStepExplanation('fill');
+                
+                mulBState.currentItemInSector++;
+                
+                if (mulBState.currentItemInSector >= mulBState.perSector) {
+                    mulBState.currentSector++;
+                    mulBState.currentItemInSector = 0;
+                    mulBState.phase = 'create';
+                }
+            }
+            
+            const newStep = mulBState.currentSector * (1 + mulBState.perSector) + 
+                            (mulBState.phase === 'create' ? 0 : mulBState.currentItemInSector);
+            const progress = (newStep / totalSteps) * 100;
+            document.getElementById('mulBProgressFill').style.width = `${progress}%`;
+            
+            if (newStep >= totalSteps) {
+                const delay = isInstant ? 100 : 600;
+                setTimeout(() => finishMulBreakdown(), delay);
+            }
+        }
+        
+        function updateMulBStepExplanation(phase) {
+            const explanation = document.getElementById('mulBStepExplanation');
+            const totalSteps = mulBState.sectors * (1 + mulBState.perSector);
+            const currentStep = mulBState.currentSector * (1 + mulBState.perSector) + 
+                                (phase === 'create' ? 1 : mulBState.currentItemInSector + 1);
+            
+            let text = `<strong>Шаг ${currentStep} из ${totalSteps}</strong><br><br>`;
+            
+            if (phase === 'create') {
+                text += `🏗️ Создаём <span class="hl-red">Сектор ${mulBState.currentSector + 1}</span> из <span class="hl-red">${mulBState.sectors}</span>.<br><br>`;
+                text += `Теперь наполним его <span class="hl-green">${mulBState.perSector}</span> объектами.`;
+                
+                if (mulBState.currentSector > 0) {
+                    const filledTotal = mulBState.currentSector * mulBState.perSector;
+                    text += `<br><br>📊 Уже создано и наполнено секторов: <span class="hl-green">${mulBState.currentSector}</span> (в них <span class="hl-gold">${filledTotal}</span> объектов).`;
+                }
+            } else {
+                const itemNum = mulBState.currentItemInSector + 1;
+                text += `📥 Кладём объект №<span class="hl-gold">${itemNum}</span> в <span class="hl-red">Сектор ${mulBState.currentSector + 1}</span>.<br><br>`;
+                text += `📊 В секторе теперь: <span class="hl-green">${itemNum}</span> из <span class="hl-green">${mulBState.perSector}</span> объектов.`;
+                
+                if (itemNum < mulBState.perSector) {
+                    text += `<br>Осталось положить: <span class="hl-gold">${mulBState.perSector - itemNum}</span>.`;
+                } else {
+                    text += `<br><br>✅ Сектор ${mulBState.currentSector + 1} полностью наполнен!`;
+                }
+            }
+            
+            explanation.innerHTML = `
+                <div class="step-title">📝 ${phase === 'create' ? 'Создаём сектор' : 'Наполняем сектор'}</div>
+                <div class="step-text">${text}</div>
+            `;
+        }
+        
+        function finishMulBreakdown() {
+            if (mulBState.autoInterval) {
+                clearInterval(mulBState.autoInterval);
+                mulBState.autoInterval = null;
+                document.getElementById('mulBAutoBtn').textContent = '⏩ Авто';
+            }
+            
+            document.querySelectorAll('#mulBSectorsContainer .sector').forEach(s => s.classList.remove('active'));
+            document.getElementById('mulBProgressFill').style.width = '100%';
+            
+            const total = mulBState.sectors * mulBState.perSector;
+            
+            const finalDiv = document.getElementById('mulBFinalAnswer');
+            let answerHTML = `<div style="margin-bottom: 15px; color: #00ff88;">✨ Разбор завершён!</div>`;
+            answerHTML += `<div><span style="color: #ff4757;">${mulBState.sectors}</span> × <span style="color: #00ff88;">${mulBState.perSector}</span> = <span style="color: #ffd700;">${total}</span></div>`;
+            answerHTML += `<div style="margin-top: 15px; font-size: 18px; color: #aaa;">`;
+            answerHTML += `💡 Мы создали <span style="color: #ff4757;">${mulBState.sectors}</span> секторов`;
+            answerHTML += ` и положили в каждый по <span style="color: #00ff88;">${mulBState.perSector}</span> объектов.</div>`;
+            answerHTML += `<div style="margin-top: 10px; font-size: 18px; color: #aaa;">`;
+            answerHTML += `🔍 Это то же самое, что сложить: `;
+            const sumParts = Array(mulBState.sectors).fill(mulBState.perSector);
+            answerHTML += `<span style="color: #00ff88;">${sumParts.join(' + ')}</span> = <span style="color: #ffd700;">${total}</span></div>`;
+            
+            finalDiv.innerHTML = answerHTML;
+            finalDiv.classList.add('show');
+            
+            document.getElementById('mulBStepExplanation').innerHTML = `
+                <div class="step-title">🎉 Готово!</div>
+                <div class="step-text">
+                    Мы создали <span class="hl-red">${mulBState.sectors}</span> секторов и наполнили каждый <span class="hl-green">${mulBState.perSector}</span> объектами.<br>
+                    Всего получилось <span class="hl-gold">${total}</span> объектов.
+                </div>
+            `;
+        }
+        
+        function autoMulPlay() {
+            if (mulBState.autoInterval) {
+                clearInterval(mulBState.autoInterval);
+                mulBState.autoInterval = null;
+                document.getElementById('mulBAutoBtn').textContent = '⏩ Авто';
+                return;
+            }
+            
+            document.getElementById('mulBAutoBtn').textContent = '⏸ Пауза';
+            const speed = SPEED_LEVELS[mulBState.speedLevel].ms;
+            
+            if (speed === 0) {
+                const totalSteps = mulBState.sectors * (1 + mulBState.perSector);
+                while (true) {
+                    const currentStep = mulBState.currentSector * (1 + mulBState.perSector) + 
+                                        (mulBState.phase === 'create' ? 0 : mulBState.currentItemInSector);
+                    if (currentStep >= totalSteps) break;
+                    nextMulStep();
+                }
+                document.getElementById('mulBAutoBtn').textContent = '⏩ Авто';
+                return;
+            }
+            
+            mulBState.autoInterval = setInterval(() => {
+                const totalSteps = mulBState.sectors * (1 + mulBState.perSector);
+                const currentStep = mulBState.currentSector * (1 + mulBState.perSector) + 
+                                    (mulBState.phase === 'create' ? 0 : mulBState.currentItemInSector);
+                if (currentStep >= totalSteps) {
+                    clearInterval(mulBState.autoInterval);
+                    mulBState.autoInterval = null;
+                    document.getElementById('mulBAutoBtn').textContent = '⏩ Авто';
+                    return;
+                }
+                nextMulStep();
+            }, speed);
+        }
+        
+        // Быстрая перемотка — сразу завершает разбор
+        function fastForwardMul() {
+            if (mulBState.autoInterval) {
+                clearInterval(mulBState.autoInterval);
+                mulBState.autoInterval = null;
+            }
+            
+            const prevSpeed = mulBState.speedLevel;
+            mulBState.speedLevel = 4;
+            
+            const totalSteps = mulBState.sectors * (1 + mulBState.perSector);
+            while (true) {
+                const currentStep = mulBState.currentSector * (1 + mulBState.perSector) + 
+                                    (mulBState.phase === 'create' ? 0 : mulBState.currentItemInSector);
+                if (currentStep >= totalSteps) break;
+                nextMulStep();
+            }
+            
+            mulBState.speedLevel = prevSpeed;
+            document.getElementById('mulBAutoBtn').textContent = '⏩ Авто';
+        }
+        
+        // Инициализация
+        updateDivision();
+        updateDivisionBreakdown();
+        updateMultiplication();
+        updateMultiplicationBreakdown();
+    </script>
+</body>
+</html>
